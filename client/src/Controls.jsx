@@ -82,8 +82,16 @@ function Controls({
       <p className="field-hint">
         For a .gltf model with separate files, select its .bin and texture files too.
       </p>
-      {uploadError && <p className="upload-message upload-error" role="alert">{uploadError}</p>}
-      {uploadStatus && <p className="upload-message upload-success" role="status">{uploadStatus}</p>}
+      {uploadError && (
+        <p className="upload-message upload-error" role="alert">
+          {uploadError}
+        </p>
+      )}
+      {uploadStatus && (
+        <p className="upload-message upload-success" role="status">
+          {uploadStatus}
+        </p>
+      )}
       {serverUploadError && (
         <p className="upload-message upload-error" role="alert">{serverUploadError}</p>
       )}

@@ -38,6 +38,8 @@ function Viewer({
 
     if (modelFile) {
       const fileUrls = new Map()
+
+      // Keep local URLs for the model and any files it refers to.
       files.forEach((file) => {
         const fileUrl = URL.createObjectURL(file)
         objectUrls.push(fileUrl)
@@ -47,8 +49,8 @@ function Viewer({
       modelUrl = fileUrls.get(modelFile.name.toLowerCase())
       manager = new THREE.LoadingManager()
       manager.setURLModifier((url) => {
-        const cleanUrl = decodeURIComponent(url.split(/[?#]/)[0])
-        const fileName = cleanUrl.split(/[\\/]/).pop().toLowerCase()
+        const filePath = decodeURIComponent(url.split(/[?#]/)[0])
+        const fileName = filePath.split(/[\\/]/).pop().toLowerCase()
         return fileUrls.get(fileName) || url
       })
     }
@@ -114,17 +116,21 @@ function Viewer({
         onLoadErrorChange('')
         onLoadingChange(false)
         objectUrls.forEach((url) => URL.revokeObjectURL(url))
-        objectUrls.length = 0
 
-        // Center the model and move the camera far enough away to see it fully.
+        // Find the model size so the camera can show the whole model.
         const bounds = new THREE.Box3().setFromObject(loadedModel)
         const size = bounds.getSize(new THREE.Vector3())
         const center = bounds.getCenter(new THREE.Vector3())
         const largestSide = Math.max(size.x, size.y, size.z)
-        const distance = largestSide / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.6
+        const distance =
+          (largestSide / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * 1.6
 
         controls.target.copy(center)
-        camera.position.set(center.x + distance * 0.65, center.y + distance * 0.45, center.z + distance)
+        camera.position.set(
+          center.x + distance * 0.65,
+          center.y + distance * 0.45,
+          center.z + distance,
+        )
         camera.near = Math.max(largestSide / 1000, 0.01)
         camera.far = Math.max(distance * 20, camera.near * 100)
         camera.updateProjectionMatrix()
@@ -136,11 +142,12 @@ function Viewer({
       (error) => {
         if (isActive) {
           console.error('Could not load the 3D model:', error)
-          onLoadErrorChange('The model could not be loaded. For .gltf files, include its related files.')
+          onLoadErrorChange(
+            'The model could not be loaded. For .gltf files, include its related files.',
+          )
           onLoadingChange(false)
         }
         objectUrls.forEach((url) => URL.revokeObjectURL(url))
-        objectUrls.length = 0
       },
     )
 
@@ -162,7 +169,7 @@ function Viewer({
     }
   }, [modelFiles, onLoadErrorChange, onLoadingChange])
 
-  // Change only the background. Rebuilding the whole scene would reset the cube.
+  // Change only the background so the model and camera stay as they are.
   useEffect(() => {
     if (sceneRef.current) {
       sceneRef.current.background = new THREE.Color(backgroundColor)

@@ -1,6 +1,33 @@
 # 3D Product Viewer
 
-A React and Three.js product viewer with an Express and MongoDB backend.
+A beginner-friendly product viewer built with React, Three.js, Express, and MongoDB.
+It includes a sample helmet model so you can try the viewer before uploading a model.
+
+## Project folders
+
+```text
+client/                       React page and Three.js viewer
+  src/App.jsx                 Holds settings and talks to the backend
+  src/Controls.jsx            Upload, color, wireframe, and saved-settings controls
+  src/Viewer.jsx              Loads and displays the 3D model
+  public/models/helmet.glb    Sample model shown when the app starts
+server/                       Express API and MongoDB code
+  config/db.js                Connects to MongoDB
+  models/ViewerSettings.js    Describes a saved viewer setting
+  routes/modelRoutes.js       Accepts model uploads
+  routes/settingsRoutes.js    Saves and fetches settings
+  server.js                   Starts the API
+```
+
+## How the app works
+
+1. React shows the controls and keeps the selected color and wireframe choice.
+2. Three.js loads the model into the preview. Drag to rotate, use the wheel to zoom,
+   and right-drag to pan.
+3. When you select a model, the browser displays it and sends a copy to the Express API.
+4. Express saves the uploaded file in `server/uploads/`.
+5. When you save settings, React sends them to Express and MongoDB stores them.
+   The app fetches saved settings when it starts; choose one to restore it.
 
 ## Run locally
 

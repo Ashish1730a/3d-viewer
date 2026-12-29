@@ -22,8 +22,6 @@ function App() {
   const [isSavingSettings, setIsSavingSettings] = useState(false)
 
   useEffect(() => {
-    let isActive = true
-
     async function loadSavedSettings() {
       try {
         const response = await fetch(`${API_BASE_URL}/api/settings`)
@@ -33,26 +31,16 @@ function App() {
           throw new Error(settings.message || 'Could not fetch saved settings.')
         }
 
-        if (isActive) {
-          setSavedSettings(settings)
-          setSettingsStatus(
-            settings.length > 0 ? 'Saved settings loaded.' : 'No settings saved yet.',
-          )
-        }
+        setSavedSettings(settings)
+        setSettingsStatus(settings.length > 0 ? 'Saved settings loaded.' : 'No settings saved yet.')
       } catch (error) {
         console.error('Could not fetch saved settings:', error)
-        if (isActive) {
-          setSettingsStatus('')
-          setSettingsError('Could not load saved settings. Check that the backend is running.')
-        }
+        setSettingsStatus('')
+        setSettingsError('Could not load saved settings. Check that the backend is running.')
       }
     }
 
     loadSavedSettings()
-
-    return () => {
-      isActive = false
-    }
   }, [])
 
   async function handleModelFilesChange(files) {
